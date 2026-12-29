@@ -1,0 +1,266 @@
+/* ============================================================
+   FlowForge UI styles
+   Palette: Primary #2563EB | Sidebar #0F172A | Background #F8FAFC
+   ============================================================ */
+
+:root {
+    --ff-primary: #2563EB;
+    --ff-sidebar: #0F172A;
+    --ff-bg: #F8FAFC;
+    --ff-success: #16A34A;
+    --ff-warning: #F59E0B;
+    --ff-danger: #DC2626;
+    --ff-sidebar-width: 260px;
+}
+
+body {
+    background-color: var(--ff-bg);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    margin: 0;
+}
+
+/* ---------- Cards ---------- */
+.hero-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 1px 3px rgba(15,23,42,.06);
+}
+
+    .hero-card h2 {
+        font-weight: 700;
+        margin-bottom: .75rem;
+    }
+
+    .hero-card p {
+        color: #475569;
+        max-width: 720px;
+        margin-bottom: 1rem;
+    }
+
+.stat-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: .75rem;
+    padding: 1.5rem;
+    height: 100%;
+    box-shadow: 0 1px 3px rgba(15,23,42,.06);
+    transition: transform .15s ease;
+}
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .stat-card i {
+        font-size: 1.75rem;
+        color: var(--ff-primary);
+    }
+
+    .stat-card h3 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin: .75rem 0 .5rem;
+    }
+
+    .stat-card p {
+        color: #64748B;
+        font-size: .9rem;
+        margin: 0;
+    }
+
+/* ---------- KPI cards (Dashboard) ---------- */
+.kpi-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid var(--ff-primary);
+    border-radius: .75rem;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 1px 3px rgba(15,23,42,.06);
+    height: 100%;
+}
+
+    .kpi-card .kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(37,99,235,.1);
+        color: var(--ff-primary);
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .kpi-card .kpi-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #0F172A;
+    }
+
+    .kpi-card .kpi-label {
+        font-size: .8rem;
+        color: #64748B;
+    }
+
+.kpi-primary {
+    border-left-color: var(--ff-primary);
+}
+
+.kpi-success {
+    border-left-color: var(--ff-success);
+}
+
+    .kpi-success .kpi-icon {
+        background: rgba(22,163,74,.1);
+        color: var(--ff-success);
+    }
+
+.kpi-warning {
+    border-left-color: var(--ff-warning);
+}
+
+    .kpi-warning .kpi-icon {
+        background: rgba(245,158,11,.12);
+        color: var(--ff-warning);
+    }
+
+.kpi-danger {
+    border-left-color: var(--ff-danger);
+}
+
+    .kpi-danger .kpi-icon {
+        background: rgba(220,38,38,.1);
+        color: var(--ff-danger);
+    }
+
+.kpi-info {
+    border-left-color: #0891B2;
+}
+
+    .kpi-info .kpi-icon {
+        background: rgba(8,145,178,.1);
+        color: #0891B2;
+    }
+
+/* ---------- Shared helpers ---------- */
+.empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: #64748B;
+}
+
+    .empty-state i {
+        font-size: 2.5rem;
+        display: block;
+        margin-bottom: .75rem;
+    }
+
+    .empty-state h2 {
+        font-size: 1.4rem;
+        color: #334155;
+    }
+
+.status-badge {
+    font-weight: 600;
+}
+
+/* ---------- Auth Layout ---------- */
+.auth-body {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
+    min-height: 100vh;
+}
+
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 1.5rem;
+}
+
+    .auth-brand i {
+        color: var(--ff-primary);
+    }
+
+/* ---------- Tables & actions ---------- */
+.table > :not(caption) > * > * {
+    padding: .75rem .75rem;
+}
+
+.btn-group-actions .btn {
+    margin-left: .25rem;
+}
+
+/* ---------- Workflow Timeline (Phase 8) ---------- */
+.timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+}
+
+    .timeline::before {
+        content: "";
+        position: absolute;
+        left: 10px;
+        top: 6px;
+        bottom: 6px;
+        width: 2px;
+        background: #E2E8F0;
+    }
+
+.timeline-item {
+    position: relative;
+    padding-left: 36px;
+    margin-bottom: 1.25rem;
+}
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+.timeline-dot {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ff-primary);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px rgba(37,99,235,.25);
+}
+
+.timeline-content {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: .5rem;
+    padding: .75rem 1rem;
+}

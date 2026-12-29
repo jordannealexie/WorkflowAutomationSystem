@@ -1,0 +1,242 @@
+﻿@model WorkflowAutomationSystem.ViewModels.Requests.RequestDetailsViewModel
+@inject WorkflowAutomationSystem.Infrastructure.TimeZoneHelper TimeZone
+@{
+    ViewData["Title"] = $"Request {Model.RequestNumber}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h5 class="fw-bold mb-1">@Model.RequestNumber — @Model.Title</h5>
+        <span class="text-muted small">
+            @Model.TemplateName (v@(Model.TemplateVersionNumber))
+            @if (!string.IsNullOrWhiteSpace(Model.DepartmentName))
+            {
+                <span> · @Model.DepartmentName</span>
+            }
+        </span>
+    </div>
+    <div>
+        @if (Model.CanRevise)
+        {
+            <a class="btn btn-warning" asp-action="Revise" asp-route-id="@Model.Id">
+                <i class="bi bi-pencil-square me-1"></i>Revise &amp; Resubmit
+            </a>
+        }
+        @if (Model.CanCancel)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline"
+                  onsubmit="return confirm('Cancel this request?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-x-circle me-1"></i>Cancel Request
+                </button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+    </div>
+</div>
+
+@if (Model.CanApprove && Model.CurrentStepInstanceId.HasValue)
+{
+    <div class="card border-0 shadow-sm mb-3 border-start border-4 border-primary">
+        <div class="card-body">
+            <h6 class="fw-bold mb-1">Your Approval Is Required</h6>
+            <p class="text-muted small mb-2">
+                Current step: <strong>@Model.CurrentStepName</strong>
+                @if (Model.CurrentStepRequiresComment)
+                {
+                    <span class="badge bg-warning text-dark ms-1">Comment required</span>
+                }
+            </p>
+            @if (!string.IsNullOrWhiteSpace(Model.CurrentStepInstructions))
+            {
+                <div class="alert alert-light border small mb-3">@Model.CurrentStepInstructions</div>
+            }
+            <a class="btn btn-primary"
+               asp-controller="Approvals" asp-action="Process"
+               asp-route-requestId="@Model.Id"
+               asp-route-stepInstanceId="@Model.CurrentStepInstanceId">
+                <i class="bi bi-pencil-square me-1"></i>Review &amp; Decide
+            </a>
+        </div>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Request Information</h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="small text-muted">Status</div>
+                        <div><partial name="_StatusBadge" model="Model.Status" /></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Current Step</div>
+                        <div class="fw-semibold">@(Model.CurrentStepName ?? "—")</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Requester</div>
+                        <div>@Model.RequesterName</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Submitted</div>
+                        <div>@TimeZone.Format(Model.SubmittedAtUtc)</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Due</div>
+                        <div>@TimeZone.Format(Model.DueAtUtc)</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Completed</div>
+                        <div>@TimeZone.Format(Model.CompletedAtUtc)</div>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div>
+                    <div class="small text-muted mb-1">Description</div>
+                    <div>@(Model.Description ?? "No description provided.")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Workflow Progress</h6>
+
+                @if (!Model.Steps.Any())
+                {
+                    <div class="text-muted small">No workflow steps have been instantiated yet.</div>
+                }
+                else
+                {
+                    <ul class="timeline">
+                        @foreach (var step in Model.Steps)
+                        {
+                            <li class="timeline-item">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="fw-semibold">
+                                            Step @step.Order: @step.StepName
+                                            <span class="badge bg-info text-dark ms-1">@step.StepType</span>
+                                        </div>
+                                        <partial name="_StatusBadge" model="step.Status" />
+                                    </div>
+                                    <div class="small text-muted mt-1">
+                                        Assigned to: @(step.AssignedToName ?? "—")
+                                        @if (step.DueAtUtc.HasValue)
+                                        {
+                                            <span> · Due @TimeZone.Format(step.DueAtUtc)</span>
+                                        }
+                                        @if (step.CompletedAtUtc.HasValue)
+                                        {
+                                            <span> · Completed @TimeZone.Format(step.CompletedAtUtc)</span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(step.DecisionComments))
+                                    {
+                                        <div class="small mt-1"><strong>Comment:</strong> @step.DecisionComments</div>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Activity History</h6>
+
+                @if (!Model.History.Any())
+                {
+                    <div class="text-muted small">No history entries yet.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Action</th>
+                                    <th>By</th>
+                                    <th>Status Change</th>
+                                    <th>Comments</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var h in Model.History)
+                                {
+                                    <tr>
+                                        <td class="small text-muted">@TimeZone.Format(h.TimestampUtc)</td>
+                                        <td class="fw-semibold">@h.Action</td>
+                                        <td>@(h.PerformedByName ?? "System")</td>
+                                        <td class="small">
+                                            @if (!string.IsNullOrWhiteSpace(h.PreviousStatus) || !string.IsNullOrWhiteSpace(h.NewStatus))
+                                            {
+                                                <span>@h.PreviousStatus → @h.NewStatus</span>
+                                            }
+                                        </td>
+                                        <td class="small">@(h.Comments ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Attachments</h6>
+
+                @if (!Model.Attachments.Any())
+                {
+                    <div class="text-muted small mb-3">No attachments uploaded.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var a in Model.Attachments)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold small">@a.OriginalFileName</div>
+                                    <div class="text-muted" style="font-size: .75rem;">
+                                        @((a.FileSizeBytes / 1024.0).ToString("F1")) KB ·
+                                        @TimeZone.Format(a.UploadedAtUtc)
+                                    </div>
+                                </div>
+                                <a class="btn btn-sm btn-outline-primary"
+                                   asp-controller="Files" asp-action="Download" asp-route-id="@a.Id">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <hr />
+
+                <form asp-action="UploadAttachments" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <label class="form-label small">Add more attachments</label>
+                    <input type="file" name="files" class="form-control form-control-sm mb-2" multiple
+                           accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.zip" />
+                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">
+                        <i class="bi bi-upload me-1"></i>Upload
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

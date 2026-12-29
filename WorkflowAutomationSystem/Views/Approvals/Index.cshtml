@@ -1,0 +1,66 @@
+﻿@model List<WorkflowAutomationSystem.ViewModels.Approvals.PendingApprovalListItemViewModel>
+@inject WorkflowAutomationSystem.Infrastructure.TimeZoneHelper TimeZone
+@{
+    ViewData["Title"] = "Pending Approvals";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h5 class="fw-bold mb-1">Pending Approvals</h5>
+        <span class="text-muted small">Requests awaiting your approval</span>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="History">Approval History</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-check2-square"></i>
+                <p>No pending approvals assigned to you.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Request #</th>
+                            <th>Title</th>
+                            <th>Requester</th>
+                            <th>Step</th>
+                            <th>Submitted</th>
+                            <th>Due</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.RequestNumber</td>
+                                <td>@item.Title</td>
+                                <td>@item.RequesterName</td>
+                                <td>@item.StepName</td>
+                                <td class="text-muted small">@TimeZone.Format(item.SubmittedAtUtc)</td>
+                                <td class="text-muted small">@TimeZone.Format(item.DueAtUtc)</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       asp-controller="Requests" asp-action="Details" asp-route-id="@item.RequestId">
+                                        View
+                                    </a>
+                                    <a class="btn btn-sm btn-primary"
+                                       asp-action="Process" asp-route-requestId="@item.RequestId" asp-route-stepInstanceId="@item.StepInstanceId">
+                                        Review &amp; Decide
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,43 @@
+﻿@model WorkflowAutomationSystem.ViewModels.Approvals.ApprovalActionViewModel
+@{
+    ViewData["Title"] = "Review Approval";
+}
+
+<div class="card border-0 shadow-sm" style="max-width: 680px;">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-1">Review Request @Model.RequestNumber</h5>
+        <p class="text-muted small mb-3">Current step: <strong>@Model.StepName</strong></p>
+
+        <form asp-action="Decide" method="post">
+            <input type="hidden" asp-for="RequestId" />
+            <input type="hidden" asp-for="StepInstanceId" />
+            <input type="hidden" asp-for="RequestNumber" />
+            <input type="hidden" asp-for="StepName" />
+            <input type="hidden" asp-for="RequiresComment" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Comments" class="form-label">
+                    Comments @(Model.RequiresComment ? "(required)" : "(optional)")
+                </label>
+                <textarea asp-for="Comments" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Comments" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" name="decision" value="Approved" class="btn btn-success">
+                    <i class="bi bi-check2 me-1"></i>Approve
+                </button>
+                <button type="submit" name="decision" value="ReturnedForRevision" class="btn btn-warning">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Return for Revision
+                </button>
+                <button type="submit" name="decision" value="Rejected" class="btn btn-danger"
+                        onclick="return confirm('Reject this request?');">
+                    <i class="bi bi-x-circle me-1"></i>Reject
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary ms-auto">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

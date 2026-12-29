@@ -1,0 +1,78 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using WorkflowAutomationSystem.Authorization
+@using WorkflowAutomationSystem.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
+<aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-brand">
+        <i class="bi bi-diagram-3-fill"></i>
+        <span>FlowForge</span>
+    </div>
+
+    <nav class="sidebar-nav">
+        @if (SignInManager.IsSignedIn(User))
+        {
+            <div class="sidebar-section-label">Overview</div>
+            <a class="nav-item" asp-controller="Dashboard" asp-action="Index">
+                <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+            </a>
+
+            <div class="sidebar-section-label">Workflow</div>
+            <a class="nav-item" asp-controller="Requests" asp-action="Index">
+                <i class="bi bi-file-earmark-text"></i><span>Requests</span>
+            </a>
+            @if (User.IsInRole(Roles.Manager) || User.IsInRole(Roles.Administrator))
+            {
+                <a class="nav-item" asp-controller="Approvals" asp-action="Index">
+                    <i class="bi bi-check2-square"></i><span>Approvals</span>
+                </a>
+            }
+            @if (User.IsInRole(Roles.ITStaff) || User.IsInRole(Roles.Administrator))
+            {
+                <a class="nav-item" asp-controller="Tasks" asp-action="Index"><i class="bi bi-list-task"></i><span>Tasks</span></a>
+            }
+
+            @if (User.IsInRole(Roles.Administrator))
+            {
+                <div class="sidebar-section-label">Administration</div>
+                <a class="nav-item" asp-controller="WorkflowTemplates" asp-action="Index">
+                    <i class="bi bi-diagram-2"></i><span>Templates</span>
+                </a>
+                <a class="nav-item" asp-controller="Users" asp-action="Index">
+                    <i class="bi bi-people"></i><span>Users</span>
+                </a>
+                <a class="nav-item" asp-controller="Departments" asp-action="Index">
+                    <i class="bi bi-building"></i><span>Departments</span>
+                </a>
+                <a class="nav-item" asp-controller="AuditLogs" asp-action="Index"><i class="bi bi-shield-check"></i><span>Audit Logs</span></a>
+                <a class="nav-item" asp-controller="Reports" asp-action="Index"><i class="bi bi-graph-up"></i><span>Reports</span></a>
+            }
+
+            <a class="nav-item" asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell"></i><span>Notifications</span></a>
+            <div class="sidebar-section-label">Account</div>
+            <a class="nav-item" asp-controller="Account" asp-action="Profile">
+                <i class="bi bi-person-circle"></i><span>Profile</span>
+            </a>
+            <a class="nav-item" asp-controller="Account" asp-action="ChangePassword">
+                <i class="bi bi-key"></i><span>Change Password</span>
+            </a>
+        }
+        else
+        {
+            <a class="nav-item" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-house-door"></i><span>Home</span>
+            </a>
+            <a class="nav-item" asp-controller="Account" asp-action="Login">
+                <i class="bi bi-box-arrow-in-right"></i><span>Login</span>
+            </a>
+            <a class="nav-item" asp-controller="Account" asp-action="Register">
+                <i class="bi bi-person-plus"></i><span>Register</span>
+            </a>
+        }
+    </nav>
+</aside>
+
+
+
+
+

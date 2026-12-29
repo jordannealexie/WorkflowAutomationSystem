@@ -1,0 +1,28 @@
+﻿@model string
+@{
+    var status = Model ?? string.Empty;
+    var css = status switch
+    {
+        "Draft" => "bg-secondary",
+        "PendingApproval" => "bg-warning text-dark",
+        "ReturnedForRevision" => "bg-info text-dark",
+        "InProgress" => "bg-primary",
+        "Completed" => "bg-success",
+        "Rejected" => "bg-danger",
+        "Cancelled" => "bg-dark",
+        "Overdue" => "bg-danger",
+        "Pending" => "bg-warning text-dark",
+        "Approved" => "bg-success",
+        "Returned" => "bg-info text-dark",
+        _ => "bg-secondary"
+    };
+    var display = status switch
+    {
+        "PendingApproval" => "Pending Approval",
+        "ReturnedForRevision" => "Returned for Revision",
+        "InProgress" => "In Progress",
+        "ITStaff" => "IT Staff",
+        _ => status
+    };
+}
+<span class="badge status-badge @css">@display</span>

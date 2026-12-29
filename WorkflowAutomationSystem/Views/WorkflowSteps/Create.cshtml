@@ -1,0 +1,90 @@
+﻿@model WorkflowAutomationSystem.ViewModels.Steps.StepFormViewModel
+@{
+    ViewData["Title"] = "Add Step";
+}
+
+<div class="card border-0 shadow-sm" style="max-width: 760px;">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-1">Add Step — @Model.TemplateName</h5>
+        <p class="text-muted small mb-3">Version v@(Model.VersionNumber)</p>
+
+        <form asp-action="Create" method="post">
+            <input type="hidden" asp-for="TemplateId" />
+            <input type="hidden" asp-for="TemplateName" />
+            <input type="hidden" asp-for="WorkflowTemplateVersionId" />
+            <input type="hidden" asp-for="VersionNumber" />
+            <input type="hidden" asp-for="VersionIsPublished" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Order" class="form-label"></label>
+                    <input asp-for="Order" type="number" class="form-control" min="1" />
+                    <span asp-validation-for="Order" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="StepType" class="form-label"></label>
+                    <select asp-for="StepType" class="form-select">
+                        <option value="Approval">Approval</option>
+                        <option value="Task">Task</option>
+                        <option value="Completion">Completion</option>
+                    </select>
+                    <div class="form-text">Approval = manager decision; Task = IT processing; Completion = automatic end.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="DueInDays" class="form-label"></label>
+                    <input asp-for="DueInDays" type="number" class="form-control" min="1" />
+                    <span asp-validation-for="DueInDays" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="AssignedRole" class="form-label"></label>
+                    <select asp-for="AssignedRole" class="form-select">
+                        <option value="">— None —</option>
+                        @foreach (var role in Model.AvailableRoles)
+                        {
+                            <option value="@role" selected="@(Model.AssignedRole == role)">@role</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="AssignedUserId" class="form-label"></label>
+                    <select asp-for="AssignedUserId" class="form-select">
+                        <option value="">— None —</option>
+                        @foreach (var u in Model.AvailableUsers)
+                        {
+                            <option value="@u.Id" selected="@(Model.AssignedUserId == u.Id)">@u.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Instructions" class="form-label"></label>
+                    <textarea asp-for="Instructions" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Instructions" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="RequiresComment" class="form-check-input" />
+                        <label asp-for="RequiresComment" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Add Step</button>
+                <a asp-action="Index" asp-route-templateId="@Model.TemplateId" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

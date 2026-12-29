@@ -1,0 +1,172 @@
+﻿@model WorkflowAutomationSystem.ViewModels.Tasks.TaskDetailsViewModel
+@inject WorkflowAutomationSystem.Infrastructure.TimeZoneHelper TimeZone
+@{
+    ViewData["Title"] = $"Task #{Model.Id}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h5 class="fw-bold mb-1">@Model.Title</h5>
+        <span class="text-muted small">
+            Request @Model.RequestNumber · @Model.TemplateName
+        </span>
+    </div>
+    <div>
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to Tasks</a>
+        @if (Model.CanStart)
+        {
+            <form asp-action="Start" asp-route-id="@Model.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-play-fill me-1"></i>Start Task
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Task Information</h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="small text-muted">Status</div>
+                        <div>
+                            <partial name="_StatusBadge" model="Model.Status" />
+                            @if (Model.IsOverdue)
+                            {
+                                <span class="badge bg-danger ms-1">Overdue</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Priority</div>
+                        <div><span class="badge bg-secondary">@Model.Priority</span></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Assigned To</div>
+                        <div>@(Model.AssignedToName ?? "—")</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Department</div>
+                        <div>@(Model.DepartmentName ?? "—")</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Created</div>
+                        <div>@TimeZone.Format(Model.CreatedAtUtc)</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Due</div>
+                        <div>@TimeZone.Format(Model.DueAtUtc)</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="small text-muted">Completed</div>
+                        <div>@TimeZone.Format(Model.CompletedAtUtc)</div>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="mb-3">
+                    <div class="small text-muted mb-1">Task Instructions</div>
+                    <div>@(Model.Description ?? "No specific instructions.")</div>
+                </div>
+
+                <div>
+                    <div class="small text-muted mb-1">Request Details</div>
+                    <div class="fw-semibold">@Model.RequestTitle</div>
+                    <div class="small text-muted">
+                        Requested by @Model.RequesterName
+                        @if (!string.IsNullOrWhiteSpace(Model.RequestDescription))
+                        {
+                            <div class="mt-1">@Model.RequestDescription</div>
+                        }
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary mt-2"
+                       asp-controller="Requests" asp-action="Details" asp-route-id="@Model.WorkflowRequestId">
+                        View Full Request
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Processing Notes</h6>
+
+                @if (Model.CanComplete)
+                {
+                    <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label small">Add/Update Processing Notes</label>
+                            <textarea name="processingNotes" class="form-control" rows="4">@Model.ProcessingNotes</textarea>
+                            <div class="form-text">These notes will be saved when you complete the task.</div>
+                        </div>
+                        <button type="submit" class="btn btn-success"
+                                onclick="return confirm('Complete this task and advance the workflow?');">
+                            <i class="bi bi-check2-circle me-1"></i>Complete Task
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="text-muted">
+                        @(string.IsNullOrWhiteSpace(Model.ProcessingNotes)
+                            ? "No processing notes recorded."
+                            : Model.ProcessingNotes)
+                    </div>
+                }
+
+                @if (Model.CanUpdateNotes)
+                {
+                    <hr />
+                    <form asp-action="UpdateNotes" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-2">
+                            <label class="form-label small">Save Notes Without Completing</label>
+                            <textarea name="processingNotes" class="form-control" rows="3">@Model.ProcessingNotes</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Save Notes</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Request Attachments</h6>
+
+                @if (!Model.Attachments.Any())
+                {
+                    <div class="text-muted small">No attachments on this request.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var a in Model.Attachments)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold small">@a.OriginalFileName</div>
+                                    <div class="text-muted" style="font-size: .75rem;">
+                                        @((a.FileSizeBytes / 1024.0).ToString("F1")) KB ·
+                                        @TimeZone.Format(a.UploadedAtUtc)
+                                    </div>
+                                </div>
+                                <a class="btn btn-sm btn-outline-primary"
+                                   asp-controller="Files" asp-action="Download" asp-route-id="@a.Id">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

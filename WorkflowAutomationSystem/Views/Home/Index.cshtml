@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Welcome";
+}
+
+<div class="hero-card">
+    <h2>Workflow Automation and Approval Management System</h2>
+    <p>
+        FlowForge automates business requests, approval processes, task assignments,
+        notifications, and workflow tracking for IT, HR, Finance, and Administration.
+    </p>
+    <div class="hero-actions">
+        <a class="btn btn-primary me-2" asp-controller="Account" asp-action="Login">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+        </a>
+        <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Register">
+            <i class="bi bi-person-plus me-1"></i>Create Account
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <i class="bi bi-diagram-3"></i>
+            <h3>Workflow Automation</h3>
+            <p>Multi-step approval workflows with task assignments and tracking.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <i class="bi bi-bell"></i>
+            <h3>Real-Time Notifications</h3>
+            <p>Stay informed on approvals, revisions, and task updates in real time.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <i class="bi bi-graph-up"></i>
+            <h3>Insights &amp; Reports</h3>
+            <p>Role-based dashboards and analytics powered by your live database.</p>
+        </div>
+    </div>
+</div>

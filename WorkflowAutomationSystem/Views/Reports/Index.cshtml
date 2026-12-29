@@ -1,0 +1,327 @@
+﻿@model WorkflowAutomationSystem.ViewModels.Reports.ReportsIndexViewModel
+@inject WorkflowAutomationSystem.Infrastructure.TimeZoneHelper TimeZone
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h5 class="fw-bold mb-1">Reports</h5>
+        <span class="text-muted small">Database-driven reporting and CSV export</span>
+    </div>
+    <a class="btn btn-success"
+       asp-action="ExportCsv"
+       asp-route-fromUtc="@(Model.Filter.FromUtc?.ToString("yyyy-MM-dd"))"
+       asp-route-toUtc="@(Model.Filter.ToUtc?.ToString("yyyy-MM-dd"))"
+       asp-route-departmentId="@Model.Filter.DepartmentId"
+       asp-route-status="@Model.Filter.Status"
+       asp-route-workflowTemplateId="@Model.Filter.WorkflowTemplateId"
+       asp-route-assignedUserId="@Model.Filter.AssignedUserId">
+        <i class="bi bi-filetype-csv me-1"></i>Export CSV
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-2">
+                <label class="form-label small">From</label>
+                <input type="date" name="fromUtc" value="@(Model.Filter.FromUtc?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">To</label>
+                <input type="date" name="toUtc" value="@(Model.Filter.ToUtc?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Department</label>
+                <select name="departmentId" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    @foreach (var d in Model.AvailableDepartments)
+                    {
+                        <option value="@d.Id" selected="@(Model.Filter.DepartmentId == d.Id)">@d.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Workflow Type</label>
+                <select name="workflowTemplateId" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    @foreach (var t in Model.AvailableTemplates)
+                    {
+                        <option value="@t.Id" selected="@(Model.Filter.WorkflowTemplateId == t.Id)">@t.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    @foreach (var s in Enum.GetNames<WorkflowAutomationSystem.Models.Enums.RequestStatus>())
+                    {
+                        <option value="@s" selected="@(string.Equals(Model.Filter.Status, s, StringComparison.OrdinalIgnoreCase))">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Assigned User</label>
+                <select name="assignedUserId" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    @foreach (var u in Model.AvailableUsers)
+                    {
+                        <option value="@u.Id" selected="@(Model.Filter.AssignedUserId == u.Id)">@u.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 mt-2">
+                <button type="submit" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-funnel me-1"></i>Apply Filters
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-primary">
+            <div class="kpi-icon"><i class="bi bi-file-earmark-text"></i></div>
+            <div>
+                <div class="kpi-value">@Model.Summary.TotalRequests</div>
+                <div class="kpi-label">Total Requests</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-warning">
+            <div class="kpi-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <div class="kpi-value">@Model.Summary.PendingApprovals</div>
+                <div class="kpi-label">Pending Approvals</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-success">
+            <div class="kpi-icon"><i class="bi bi-check2-circle"></i></div>
+            <div>
+                <div class="kpi-value">@Model.Summary.Completed</div>
+                <div class="kpi-label">Completed</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-danger">
+            <div class="kpi-icon"><i class="bi bi-x-octagon"></i></div>
+            <div>
+                <div class="kpi-value">@Model.Summary.Rejected</div>
+                <div class="kpi-label">Rejected</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-danger">
+            <div class="kpi-icon"><i class="bi bi-alarm"></i></div>
+            <div>
+                <div class="kpi-value">@Model.Summary.Overdue</div>
+                <div class="kpi-label">Overdue</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-primary">
+            <div class="kpi-icon"><i class="bi bi-arrow-repeat"></i></div>
+            <div>
+                <div class="kpi-value">@Model.Summary.InProgress</div>
+                <div class="kpi-label">In Progress</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-success">
+            <div class="kpi-icon"><i class="bi bi-stopwatch"></i></div>
+            <div>
+                <div class="kpi-value">@Model.Summary.AverageCompletionHours <span class="fs-6">hrs</span></div>
+                <div class="kpi-label">Avg. Completion Time</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="kpi-card kpi-info">
+            <div class="kpi-icon"><i class="bi bi-ban"></i></div>
+            <div>
+                <div class="kpi-value">@Model.Summary.Cancelled</div>
+                <div class="kpi-label">Cancelled</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3">Department Performance</h6>
+        @if (!Model.Departments.Any())
+        {
+            <div class="text-muted small">No data for current filters.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Department</th>
+                            <th>Total</th>
+                            <th>Completed</th>
+                            <th>Pending</th>
+                            <th>Rejected</th>
+                            <th>Avg. Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.Departments)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@d.DepartmentName</td>
+                                <td>@d.TotalRequests</td>
+                                <td>@d.CompletedRequests</td>
+                                <td>@d.PendingRequests</td>
+                                <td>@d.RejectedRequests</td>
+                                <td>@d.AverageCompletionHours</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Monthly Workflow Activity (Last 12 Months)</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Month</th>
+                                <th>Submitted</th>
+                                <th>Completed</th>
+                                <th>Rejected</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var m in Model.MonthlyActivity)
+                            {
+                                <tr>
+                                    <td>@m.MonthLabel</td>
+                                    <td>@m.SubmittedCount</td>
+                                    <td>@m.CompletedCount</td>
+                                    <td>@m.RejectedCount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">User Task Performance</h6>
+                @if (!Model.UserPerformance.Any())
+                {
+                    <div class="text-muted small">No tasks for current filters.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>User</th>
+                                    <th>Total</th>
+                                    <th>Completed</th>
+                                    <th>In Progress</th>
+                                    <th>Pending</th>
+                                    <th>Overdue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var u in Model.UserPerformance)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@u.UserName</div>
+                                            <div class="small text-muted">@u.Email</div>
+                                        </td>
+                                        <td>@u.TotalTasks</td>
+                                        <td>@u.CompletedTasks</td>
+                                        <td>@u.InProgressTasks</td>
+                                        <td>@u.PendingTasks</td>
+                                        <td>@u.OverdueTasks</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3">Filtered Requests</h6>
+        @if (!Model.Requests.Any())
+        {
+            <div class="empty-state">
+                <i class="bi bi-inboxes"></i>
+                <p>No requests match the current filters.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Request #</th>
+                            <th>Title</th>
+                            <th>Template</th>
+                            <th>Department</th>
+                            <th>Requester</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Completed</th>
+                            <th>Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Requests)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    <a class="text-decoration-none" asp-controller="Requests" asp-action="Details" asp-route-id="@r.Id">@r.RequestNumber</a>
+                                </td>
+                                <td>@r.Title</td>
+                                <td>@r.TemplateName</td>
+                                <td>@(r.DepartmentName ?? "—")</td>
+                                <td>@r.RequesterName</td>
+                                <td><partial name="_StatusBadge" model="r.Status" /></td>
+                                <td class="small text-muted">@TimeZone.Format(r.SubmittedAtUtc)</td>
+                                <td class="small text-muted">@TimeZone.Format(r.CompletedAtUtc)</td>
+                                <td class="small">@(r.HoursToComplete?.ToString("F2") ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

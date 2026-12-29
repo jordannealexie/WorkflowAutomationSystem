@@ -1,0 +1,60 @@
+﻿@model WorkflowAutomationSystem.ViewModels.Requests.RequestCreateViewModel
+@{
+    ViewData["Title"] = "New Request";
+}
+
+<div class="card border-0 shadow-sm" style="max-width: 760px;">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">Submit New Request</h5>
+
+        @if (!Model.Templates.Any())
+        {
+            <div class="alert alert-warning">
+                No active published workflow templates with configured steps are available yet.
+                An Administrator must publish a template with steps first.
+            </div>
+        }
+
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="WorkflowTemplateVersionId" class="form-label"></label>
+                <select asp-for="WorkflowTemplateVersionId" class="form-select">
+                    <option value="">— Select a workflow template —</option>
+                    @foreach (var t in Model.Templates)
+                    {
+                        <option value="@t.VersionId" selected="@(Model.WorkflowTemplateVersionId == t.VersionId)">@t.DisplayName</option>
+                    }
+                </select>
+                <span asp-validation-for="WorkflowTemplateVersionId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Supporting Documents (optional)</label>
+                <input type="file" name="Attachments" class="form-control" multiple
+                       accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.zip" />
+                <div class="form-text">Allowed: pdf, doc(x), xls(x), ppt(x), txt, csv, png, jpg, gif, zip. Max 10 MB per file.</div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary" @(!Model.Templates.Any() ? "disabled" : "")>
+                    <i class="bi bi-send me-1"></i>Submit Request
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

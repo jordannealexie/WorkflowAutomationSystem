@@ -1,0 +1,152 @@
+﻿/* FlowForge layout styles — Phase 4 */
+
+:root {
+    --ff-primary: #2563EB;
+    --ff-primary-dark: #1D4ED8;
+    --ff-sidebar: #0F172A;
+    --ff-sidebar-hover: #1E293B;
+    --ff-bg: #F8FAFC;
+    --ff-success: #16A34A;
+    --ff-warning: #F59E0B;
+    --ff-danger: #DC2626;
+    --ff-sidebar-width: 260px;
+}
+
+body {
+    background-color: var(--ff-bg);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    margin: 0;
+}
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: var(--ff-sidebar-width);
+    background: var(--ff-sidebar);
+    color: #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1040;
+    transition: transform .25s ease;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+    .sidebar-brand i {
+        color: #60A5FA;
+    }
+
+.sidebar-nav {
+    padding: 1rem .75rem;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.sidebar-section-label {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #64748B;
+    padding: 1rem .75rem .35rem;
+}
+
+.sidebar-nav .nav-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .65rem .75rem;
+    margin-bottom: .25rem;
+    border-radius: .5rem;
+    color: #CBD5E1;
+    text-decoration: none;
+    font-size: .925rem;
+}
+
+    .sidebar-nav .nav-item:hover {
+        background: var(--ff-sidebar-hover);
+        color: #fff;
+    }
+
+    .sidebar-nav .nav-item.active {
+        background: var(--ff-primary);
+        color: #fff;
+    }
+
+    .sidebar-nav .nav-item.disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+.app-main {
+    flex: 1;
+    margin-left: var(--ff-sidebar-width);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.app-topbar {
+    background: var(--ff-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .75rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.topbar-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+    flex: 1;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.app-content {
+    flex: 1;
+    padding: 1.5rem;
+}
+
+.app-footer {
+    padding: .75rem 1.5rem;
+    font-size: .8rem;
+    color: #64748B;
+    border-top: 1px solid #E2E8F0;
+    background: #fff;
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        transform: translateX(-100%);
+    }
+
+        .app-sidebar.show {
+            transform: translateX(0);
+        }
+
+    .app-main {
+        margin-left: 0;
+    }
+}

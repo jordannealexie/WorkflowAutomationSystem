@@ -1,0 +1,51 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using WorkflowAutomationSystem.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<header class="app-topbar">
+    <button class="btn btn-link text-white d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-4"></i>
+    </button>
+
+    <h1 class="topbar-title">@ViewData["Title"]</h1>
+
+    <div class="topbar-actions">
+        <partial name="_NotificationsPartial" />
+        @if (SignInManager.IsSignedIn(User))
+        {
+            var user = await UserManager.GetUserAsync(User);
+            var roles = user is not null ? await UserManager.GetRolesAsync(user) : new List<string>();
+
+            <span class="badge bg-light text-dark d-none d-md-inline">
+                <i class="bi bi-shield-check me-1"></i>@string.Join(", ", roles)
+            </span>
+
+            <div class="dropdown">
+                <button class="btn btn-sm btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-fill me-1"></i>@user?.FullName
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li class="px-3 py-1 text-muted small">@user?.Email</li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2"></i>Profile</a></li>
+                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key me-2"></i>Change Password</a></li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="px-3 py-1">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                <i class="bi bi-box-arrow-right me-1"></i>Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        }
+        else
+        {
+            <a class="btn btn-sm btn-light me-2" asp-controller="Account" asp-action="Login">Login</a>
+            <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="Register">Register</a>
+        }
+    </div>
+</header>

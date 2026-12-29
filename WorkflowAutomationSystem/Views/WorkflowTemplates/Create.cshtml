@@ -1,0 +1,56 @@
+﻿@model WorkflowAutomationSystem.ViewModels.Templates.WorkflowTemplateFormViewModel
+@{
+    ViewData["Title"] = "New Workflow Template";
+}
+
+<div class="card border-0 shadow-sm" style="max-width: 760px;">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">New Workflow Template</h5>
+        <p class="text-muted small mb-3">A new template automatically starts with version 1 as the current version. You can configure steps in the Step Builder after saving.</p>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Category" class="form-label"></label>
+                    <input asp-for="Category" class="form-control" placeholder="e.g. IT, HR, Finance" />
+                    <span asp-validation-for="Category" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="DepartmentId" class="form-label"></label>
+                    <select asp-for="DepartmentId" class="form-select">
+                        <option value="">— None —</option>
+                        @foreach (var d in Model.Departments)
+                        {
+                            <option value="@d.Id" selected="@(Model.DepartmentId == d.Id)">@d.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-check mt-3">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Create Template</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

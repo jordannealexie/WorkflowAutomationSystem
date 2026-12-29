@@ -1,0 +1,70 @@
+﻿@model WorkflowAutomationSystem.ViewModels.Templates.WorkflowTemplateFormViewModel
+@{
+    ViewData["Title"] = "Edit Workflow Template";
+}
+
+<div class="card border-0 shadow-sm" style="max-width: 760px;">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">Edit Workflow Template</h5>
+        <div class="alert alert-info small">
+            Current version: <strong>v@(Model.CurrentVersionNumber)</strong> · Total versions: <strong>@Model.VersionCount</strong>.
+            Existing requests are pinned to the version they started with, so editing this template will never alter active requests.
+        </div>
+
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="CurrentVersionNumber" />
+            <input type="hidden" asp-for="VersionCount" />
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Category" class="form-label"></label>
+                    <input asp-for="Category" class="form-control" />
+                    <span asp-validation-for="Category" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="DepartmentId" class="form-label"></label>
+                    <select asp-for="DepartmentId" class="form-select">
+                        <option value="">— None —</option>
+                        @foreach (var d in Model.Departments)
+                        {
+                            <option value="@d.Id" selected="@(Model.DepartmentId == d.Id)">@d.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-check mt-3">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+
+            <div class="form-check mt-2">
+                <input asp-for="CreateNewVersion" class="form-check-input" />
+                <label asp-for="CreateNewVersion" class="form-check-label"></label>
+                <div class="form-text">
+                    Checking this creates version <strong>v@(Model.CurrentVersionNumber + 1)</strong> and copies the existing step definitions into it. The previous version remains available in history.
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

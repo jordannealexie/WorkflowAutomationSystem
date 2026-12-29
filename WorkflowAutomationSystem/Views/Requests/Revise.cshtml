@@ -1,0 +1,65 @@
+﻿@model WorkflowAutomationSystem.ViewModels.Requests.RequestReviseViewModel
+@{
+    ViewData["Title"] = "Revise Request";
+}
+
+<div class="card border-0 shadow-sm" style="max-width: 760px;">
+    <div class="card-body p-4">
+        <h5 class="fw-bold mb-1">Revise Request @Model.RequestNumber</h5>
+        <p class="text-muted small mb-3">Template: @Model.TemplateName</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ReturnedComments))
+        {
+            <div class="alert alert-warning">
+                <strong>Returned for revision:</strong> @Model.ReturnedComments
+            </div>
+        }
+
+        <form asp-action="Revise" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="RequestNumber" />
+            <input type="hidden" asp-for="TemplateName" />
+            <input type="hidden" asp-for="ReturnedComments" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            @if (Model.ExistingAttachments.Any())
+            {
+                <div class="mb-3">
+                    <label class="form-label">Existing Attachments</label>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var a in Model.ExistingAttachments)
+                        {
+                            <li class="list-group-item px-0 small">@a.OriginalFileName</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <div class="mb-3">
+                <label class="form-label">Add Supporting Documents (optional)</label>
+                <input type="file" name="Attachments" class="form-control" multiple
+                       accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.zip" />
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-arrow-repeat me-1"></i>Resubmit Request
+                </button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
